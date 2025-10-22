@@ -1,0 +1,444 @@
+import React, { useState, useEffect } from 'react';
+import { Search, BookOpen, Package, AlertCircle, Plus, Filter, X, CheckCircle, Clock, FileText, User, MapPin, Calendar, Tag } from 'lucide-react';
+
+const UtilityServicesApp = () => {
+  const [activeTab, setActiveTab] = useState('lost-found');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [filterCategory, setFilterCategory] = useState('all');
+  
+  // Lost & Found State
+  const [lostFoundItems, setLostFoundItems] = useState([
+    { id: 1, title: 'Blue Backpack', category: 'bag', location: 'Library 2nd Floor', date: '2025-10-20', status: 'found', description: 'Blue Nike backpack with laptop inside', contact: 'John Doe - john@college.edu' },
+    { id: 2, title: 'iPhone 13', category: 'electronics', location: 'Cafeteria', date: '2025-10-21', status: 'found', description: 'Black iPhone with cracked screen', contact: 'Security Desk' },
+    { id: 3, title: 'Silver Water Bottle', category: 'other', location: 'Gym', date: '2025-10-19', status: 'claimed', description: 'Stainless steel water bottle with stickers', contact: 'Jane Smith' }
+  ]);
+
+  // Digital Library State
+  const [libraryBooks, setLibraryBooks] = useState([
+    { id: 1, title: 'Introduction to Algorithms', author: 'Cormen et al.', category: 'Computer Science', available: true, format: 'PDF', pages: 1312 },
+    { id: 2, title: 'Clean Code', author: 'Robert Martin', category: 'Programming', available: true, format: 'EPUB', pages: 464 },
+    { id: 3, title: 'Design Patterns', author: 'Gang of Four', category: 'Software Engineering', available: false, format: 'PDF', pages: 395 },
+    { id: 4, title: 'Database Systems', author: 'Ramakrishnan', category: 'Database', available: true, format: 'PDF', pages: 1065 }
+  ]);
+
+  // Service Requests State
+  const [serviceRequests, setServiceRequests] = useState([
+    { id: 1, type: 'maintenance', title: 'AC Not Working', location: 'Room 301', status: 'pending', date: '2025-10-21', priority: 'high' },
+    { id: 2, type: 'it-support', title: 'WiFi Connection Issue', location: 'Hostel Block A', status: 'in-progress', date: '2025-10-20', priority: 'medium' },
+    { id: 3, type: 'transport', title: 'Bus Schedule Change Request', location: 'Main Gate', status: 'completed', date: '2025-10-18', priority: 'low' }
+  ]);
+
+  const [newItem, setNewItem] = useState({
+    title: '', category: 'bag', location: '', description: '', contact: ''
+  });
+
+  const [newRequest, setNewRequest] = useState({
+    type: 'maintenance', title: '', location: '', priority: 'medium', description: ''
+  });
+
+  // Filter and Search Logic
+  const getFilteredItems = (items, type) => {
+    let filtered = items;
+    
+    if (filterCategory !== 'all') {
+      if (type === 'lost-found') {
+        filtered = filtered.filter(item => item.category === filterCategory);
+      } else if (type === 'library') {
+        filtered = filtered.filter(item => item.category === filterCategory);
+      } else if (type === 'service') {
+        filtered = filtered.filter(item => item.type === filterCategory);
+      }
+    }
+
+    if (searchQuery) {
+      filtered = filtered.filter(item => 
+        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (item.description && item.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (item.author && item.author.toLowerCase().includes(searchQuery.toLowerCase()))
+      );
+    }
+
+    return filtered;
+  };
+
+  const handleAddLostFoundItem = () => {
+    if (newItem.title && newItem.location) {
+      setLostFoundItems([...lostFoundItems, {
+        ...newItem,
+        id: lostFoundItems.length + 1,
+        date: new Date().toISOString().split('T')[0],
+        status: 'found'
+      }]);
+      setNewItem({ title: '', category: 'bag', location: '', description: '', contact: '' });
+      setShowAddModal(false);
+    }
+  };
+
+  const handleAddServiceRequest = () => {
+    if (newRequest.title && newRequest.location) {
+      setServiceRequests([...serviceRequests, {
+        ...newRequest,
+        id: serviceRequests.length + 1,
+        date: new Date().toISOString().split('T')[0],
+        status: 'pending'
+      }]);
+      setNewRequest({ type: 'maintenance', title: '', location: '', priority: 'medium', description: '' });
+      setShowAddModal(false);
+    }
+  };
+
+  const getStatusColor = (status) => {
+    switch(status) {
+      case 'found': return 'bg-green-100 text-green-800';
+      case 'claimed': return 'bg-gray-100 text-gray-800';
+      case 'pending': return 'bg-yellow-100 text-yellow-800';
+      case 'in-progress': return 'bg-blue-100 text-blue-800';
+      case 'completed': return 'bg-green-100 text-green-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getPriorityColor = (priority) => {
+    switch(priority) {
+      case 'high': return 'text-red-600';
+      case 'medium': return 'text-yellow-600';
+      case 'low': return 'text-green-600';
+      default: return 'text-gray-600';
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+      {/* Header */}
+      <header className="bg-white shadow-md">
+        <div className="max-w-7xl mx-auto px-4 py-6">
+          <h1 className="text-3xl font-bold text-indigo-600">Campus Utility Services</h1>
+          <p className="text-gray-600 mt-1">Lost & Found | Digital Library | Service Requests</p>
+        </div>
+      </header>
+
+      {/* Navigation Tabs */}
+      <div className="max-w-7xl mx-auto px-4 mt-6">
+        <div className="bg-white rounded-lg shadow-md p-2 flex gap-2">
+          <button
+            onClick={() => { setActiveTab('lost-found'); setFilterCategory('all'); setSearchQuery(''); }}
+            className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition ${
+              activeTab === 'lost-found' ? 'bg-indigo-600 text-white' : 'text-gray-700 hover:bg-gray-100'
+            }`}
+          >
+            <Package size={20} />
+            Lost & Found
+          </button>
+          <button
+            onClick={() => { setActiveTab('library'); setFilterCategory('all'); setSearchQuery(''); }}
+            className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition ${
+              activeTab === 'library' ? 'bg-indigo-600 text-white' : 'text-gray-700 hover:bg-gray-100'
+            }`}
+          >
+            <BookOpen size={20} />
+            Digital Library
+          </button>
+          <button
+            onClick={() => { setActiveTab('service'); setFilterCategory('all'); setSearchQuery(''); }}
+            className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition ${
+              activeTab === 'service' ? 'bg-indigo-600 text-white' : 'text-gray-700 hover:bg-gray-100'
+            }`}
+          >
+            <AlertCircle size={20} />
+            Service Requests
+          </button>
+        </div>
+      </div>
+
+      {/* Search and Filter Bar */}
+      <div className="max-w-7xl mx-auto px-4 mt-6">
+        <div className="bg-white rounded-lg shadow-md p-4 flex gap-4 items-center">
+          <div className="flex-1 relative">
+            <Search className="absolute left-3 top-3 text-gray-400" size={20} />
+            <input
+              type="text"
+              placeholder={`Search ${activeTab === 'lost-found' ? 'items' : activeTab === 'library' ? 'books' : 'requests'}...`}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            />
+          </div>
+          
+          <select
+            value={filterCategory}
+            onChange={(e) => setFilterCategory(e.target.value)}
+            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+          >
+            <option value="all">All Categories</option>
+            {activeTab === 'lost-found' && (
+              <>
+                <option value="bag">Bags</option>
+                <option value="electronics">Electronics</option>
+                <option value="other">Other</option>
+              </>
+            )}
+            {activeTab === 'library' && (
+              <>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Programming">Programming</option>
+                <option value="Software Engineering">Software Engineering</option>
+                <option value="Database">Database</option>
+              </>
+            )}
+            {activeTab === 'service' && (
+              <>
+                <option value="maintenance">Maintenance</option>
+                <option value="it-support">IT Support</option>
+                <option value="transport">Transport</option>
+              </>
+            )}
+          </select>
+
+          {(activeTab === 'lost-found' || activeTab === 'service') && (
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="flex items-center gap-2 bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition"
+            >
+              <Plus size={20} />
+              Add New
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Main Content Area */}
+      <div className="max-w-7xl mx-auto px-4 mt-6 pb-12">
+        {/* Lost & Found Section */}
+        {activeTab === 'lost-found' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {getFilteredItems(lostFoundItems, 'lost-found').map(item => (
+              <div key={item.id} className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
+                <div className="flex justify-between items-start mb-4">
+                  <h3 className="text-xl font-semibold text-gray-800">{item.title}</h3>
+                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(item.status)}`}>
+                    {item.status}
+                  </span>
+                </div>
+                <div className="space-y-2 text-sm text-gray-600">
+                  <div className="flex items-center gap-2">
+                    <MapPin size={16} className="text-indigo-600" />
+                    <span>{item.location}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Calendar size={16} className="text-indigo-600" />
+                    <span>{item.date}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Tag size={16} className="text-indigo-600" />
+                    <span className="capitalize">{item.category}</span>
+                  </div>
+                </div>
+                <p className="mt-3 text-gray-700 text-sm">{item.description}</p>
+                <div className="mt-4 pt-4 border-t border-gray-200">
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <User size={16} className="text-indigo-600" />
+                    <span>{item.contact}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Digital Library Section */}
+        {activeTab === 'library' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {getFilteredItems(libraryBooks, 'library').map(book => (
+              <div key={book.id} className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
+                <div className="flex justify-between items-start mb-4">
+                  <div className="flex-1">
+                    <h3 className="text-xl font-semibold text-gray-800 mb-1">{book.title}</h3>
+                    <p className="text-gray-600">by {book.author}</p>
+                  </div>
+                  {book.available ? (
+                    <CheckCircle className="text-green-500" size={24} />
+                  ) : (
+                    <Clock className="text-yellow-500" size={24} />
+                  )}
+                </div>
+                <div className="space-y-2 text-sm text-gray-600 mb-4">
+                  <div className="flex justify-between">
+                    <span className="font-medium">Category:</span>
+                    <span>{book.category}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="font-medium">Format:</span>
+                    <span>{book.format}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="font-medium">Pages:</span>
+                    <span>{book.pages}</span>
+                  </div>
+                </div>
+                <button
+                  disabled={!book.available}
+                  className={`w-full py-2 rounded-lg font-medium transition ${
+                    book.available
+                      ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  }`}
+                >
+                  {book.available ? 'Access Book' : 'Currently Unavailable'}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Service Requests Section */}
+        {activeTab === 'service' && (
+          <div className="space-y-4">
+            {getFilteredItems(serviceRequests, 'service').map(request => (
+              <div key={request.id} className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
+                <div className="flex justify-between items-start mb-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-2">
+                      <h3 className="text-xl font-semibold text-gray-800">{request.title}</h3>
+                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(request.status)}`}>
+                        {request.status}
+                      </span>
+                    </div>
+                    <p className="text-gray-600 text-sm capitalize">Type: {request.type.replace('-', ' ')}</p>
+                  </div>
+                  <span className={`font-semibold ${getPriorityColor(request.priority)}`}>
+                    {request.priority.toUpperCase()}
+                  </span>
+                </div>
+                <div className="flex gap-6 text-sm text-gray-600">
+                  <div className="flex items-center gap-2">
+                    <MapPin size={16} className="text-indigo-600" />
+                    <span>{request.location}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Calendar size={16} className="text-indigo-600" />
+                    <span>{request.date}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-2xl font-bold text-gray-800">
+                {activeTab === 'lost-found' ? 'Report Found Item' : 'New Service Request'}
+              </h2>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-500 hover:text-gray-700">
+                <X size={24} />
+              </button>
+            </div>
+
+            {activeTab === 'lost-found' ? (
+              <div className="space-y-4">
+                <input
+                  type="text"
+                  placeholder="Item Name"
+                  value={newItem.title}
+                  onChange={(e) => setNewItem({...newItem, title: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                />
+                <select
+                  value={newItem.category}
+                  onChange={(e) => setNewItem({...newItem, category: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="bag">Bag</option>
+                  <option value="electronics">Electronics</option>
+                  <option value="other">Other</option>
+                </select>
+                <input
+                  type="text"
+                  placeholder="Location Found"
+                  value={newItem.location}
+                  onChange={(e) => setNewItem({...newItem, location: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                />
+                <textarea
+                  placeholder="Description"
+                  value={newItem.description}
+                  onChange={(e) => setNewItem({...newItem, description: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                  rows="3"
+                />
+                <input
+                  type="text"
+                  placeholder="Your Contact Info"
+                  value={newItem.contact}
+                  onChange={(e) => setNewItem({...newItem, contact: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                />
+                <button
+                  onClick={handleAddLostFoundItem}
+                  className="w-full bg-indigo-600 text-white py-3 rounded-lg font-medium hover:bg-indigo-700 transition"
+                >
+                  Submit Found Item
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <input
+                  type="text"
+                  placeholder="Request Title"
+                  value={newRequest.title}
+                  onChange={(e) => setNewRequest({...newRequest, title: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                />
+                <select
+                  value={newRequest.type}
+                  onChange={(e) => setNewRequest({...newRequest, type: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="maintenance">Maintenance</option>
+                  <option value="it-support">IT Support</option>
+                  <option value="transport">Transport</option>
+                </select>
+                <input
+                  type="text"
+                  placeholder="Location"
+                  value={newRequest.location}
+                  onChange={(e) => setNewRequest({...newRequest, location: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                />
+                <select
+                  value={newRequest.priority}
+                  onChange={(e) => setNewRequest({...newRequest, priority: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="low">Low Priority</option>
+                  <option value="medium">Medium Priority</option>
+                  <option value="high">High Priority</option>
+                </select>
+                <textarea
+                  placeholder="Description"
+                  value={newRequest.description}
+                  onChange={(e) => setNewRequest({...newRequest, description: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                  rows="3"
+                />
+                <button
+                  onClick={handleAddServiceRequest}
+                  className="w-full bg-indigo-600 text-white py-3 rounded-lg font-medium hover:bg-indigo-700 transition"
+                >
+                  Submit Request
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default UtilityServicesApp;
